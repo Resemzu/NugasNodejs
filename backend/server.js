@@ -1,6 +1,21 @@
 import http from 'node:http';
 import { fileURLToPath } from 'node:url';
 
+import fs from 'node:fs';
+import path from 'node:path';
+
+try {
+  const envPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '.env');
+  if (fs.existsSync(envPath)) {
+    for (const line of fs.readFileSync(envPath, 'utf8').split('\n')) {
+      const match = line.match(/^\s*([^#=\s]+)\s*=\s*(.*)$/);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2].trim().replace(/^['"]|['"]$/g, '');
+      }
+    }
+  }
+} catch {}
+
 const products = [
   {
     id: 1,
