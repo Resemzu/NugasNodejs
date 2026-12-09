@@ -1,4 +1,12 @@
-const BASE_URL = (import.meta.env?.VITE_API_URL || '').replace(/\/$/, '');
+const envUrl = import.meta.env?.VITE_API_URL || '';
+const BASE_URL = (
+  typeof window !== 'undefined' &&
+  window.location.hostname !== 'localhost' &&
+  window.location.hostname !== '127.0.0.1' &&
+  (!envUrl || envUrl.includes('localhost'))
+    ? 'https://api-katalog-produk-project.kii.lat'
+    : envUrl
+).replace(/\/$/, '');
 
 export async function api(path, { method = 'GET', body, token, signal } = {}) {
   const headers = {};
